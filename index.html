@@ -69,13 +69,6 @@
         .card-item .card-icon { width: 100%; aspect-ratio: 1/1; background: #fafafa; border-radius: 10px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; }
         .card-item .card-icon img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; padding: 4px; }
         .card-item .card-name { font-size: 13px; font-weight: 700; color: #222; padding: 0 4px; line-height: 1.3; }
-        /* بطاقات المتاجر: اتجاه وأبعاد موحدة مهما اختلفت أبعاد ملفات الصور الأصلية. */
-        .shopping-cards-grid { direction: ltr; align-items: stretch; }
-        .shopping-cards-grid .card-item { min-width: 0; height: 100%; padding: 4px 4px 10px; }
-        .shopping-cards-grid .card-item .card-icon { width: 100%; aspect-ratio: 1 / 1; height: auto; flex: 0 0 auto; background: #fff; border-radius: 8px; overflow: hidden; }
-        .shopping-cards-grid .card-item .card-icon img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 0; border-radius: 0; }
-        .shopping-cards-grid .card-item .card-name { min-height: 20px; display: flex; align-items: center; justify-content: center; }
-
 
         /* ===== RIPPLE ===== */
         .ripple, .ripple-btn, .ripple-effect, .ripple-faq { position: absolute; border-radius: 50%; transform: scale(0); animation: rippleAnim 0.6s ease-out forwards; pointer-events: none; }
@@ -1022,16 +1015,16 @@
                 { name: 'Shahid VIP', img: 'https://i.postimg.cc/8cFvBJzt/file-0000000044ec81f480e3f2badbea9a68.png', page: 'page-shahid' }
             ];
             const shoppingCards = [
-                { name: 'Amazon', img: 'https://i.postimg.cc/Vv2Qn4Ph/734a5cbe4a2ec9735cb3457ff41f4300.jpg' },
-                { name: 'Noon', img: 'https://i.postimg.cc/QMPGw5mr/c7f34668f32b6b060145077a666d3498.jpg' },
-                { name: 'AliExpress', img: 'https://i.postimg.cc/9fSQJP24/file-00000000498482109fea132323d604d0.png' },
-                { name: 'SHEIN', img: 'https://i.postimg.cc/hPHMW6rF/1400108d130027c3c7a1cb0936927db9.jpg' }
+                { name: 'Amazon', img: 'https://i.postimg.cc/Vv2Qn4Ph/734a5cbe4a2ec9735cb3457ff41f4300.jpg', bg: '#D9A928' },
+                { name: 'Noon', img: 'https://i.postimg.cc/QMPGw5mr/c7f34668f32b6b060145077a666d3498.jpg', bg: '#FFE58A' },
+                { name: 'AliExpress', img: 'https://i.postimg.cc/9fSQJP24/file-00000000498482109fea132323d604d0.png', bg: '#E5322A' },
+                { name: 'SHEIN', img: 'https://i.postimg.cc/v8xBbJPx/69044c9ee301538f7f44e21b31e61c89.jpg', bg: '#111111' }
             ];
             const storeCards = [
-                { name: 'STEAM', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Steam_icon_logo.svg/2560px-Steam_icon_logo.svg.png' },
-                { name: 'RAZER GOLD', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Razer_logo.svg/2560px-Razer_logo.svg.png' },
-                { name: 'NINTENDO', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Nintendo_Logo.svg/2560px-Nintendo_Logo.svg.png' },
-                { name: 'GAME STOP', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Gamestop_logo.svg/2560px-Gamestop_logo.svg.png' }
+                { name: 'STEAM', img: 'https://i.postimg.cc/FscVdnKv/abd40c66019e6088b0376ac5396c073a.jpg', bg: '#171A21' },
+                { name: 'RAZER GOLD', img: 'https://i.postimg.cc/kXcFvRWp/6cef153f7af5e7a2b200dea3fd239040.jpg', bg: '#171717' },
+                { name: 'NINTENDO', img: 'https://i.postimg.cc/hPb7qFjv/2422017710798851e7849774bec92233.jpg', bg: '#E60012' },
+                { name: 'GAME STOP', img: 'https://i.postimg.cc/j5DtZfwV/bd74013c0deafb061b07db28bbf2eea5.jpg', bg: '#E31837' }
             ];
 
             /* ===== بيانات الباقات ===== */
@@ -1116,15 +1109,17 @@
             function renderCardsPage() {
                 const container = document.getElementById('productsContainer');
                 if (!container) return;
-                container.innerHTML = `<div class="cards-section-title">بـطـاقـات التـسـوق</div><div class="cards-grid shopping-cards-grid" id="shoppingCardsGrid"></div><div class="cards-section-title" style="margin-top: 20px;">بطاقات المتاجر</div><div class="cards-grid" id="storeCardsGrid"></div>`;
+                container.innerHTML = `<div class="cards-section-title">بـطـاقـات التـسـوق</div><div class="cards-grid" id="shoppingCardsGrid"></div><div class="cards-section-title" style="margin-top: 20px;">بطاقات المتاجر</div><div class="cards-grid" id="storeCardsGrid"></div>`;
                 const sg = document.getElementById('shoppingCardsGrid');
                 if (sg) {
-                    sg.innerHTML = shoppingCards.map(c => `<div class="card-item" data-card="${c.name}"><div class="card-icon"><img src="${c.img}" alt="${c.name}" loading="lazy" /></div><span class="card-name">${c.name}</span></div>`).join('');
+                    sg.style.direction = 'ltr';
+                    sg.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+                    sg.innerHTML = shoppingCards.map(c => `<div class="card-item" data-card="${c.name}"><div class="card-icon" style="background:${c.bg}"><img src="${c.img}" alt="${c.name}" loading="lazy" /></div><span class="card-name">${c.name}</span></div>`).join('');
                     sg.querySelectorAll('.card-item').forEach(item => item.addEventListener('click', function(e) { createRipple(e, this); openWhatsApp(); }));
                 }
                 const tg = document.getElementById('storeCardsGrid');
                 if (tg) {
-                    tg.innerHTML = storeCards.map(c => `<div class="card-item" data-card="${c.name}"><div class="card-icon"><img src="${c.img}" alt="${c.name}" loading="lazy" /></div><span class="card-name">${c.name}</span></div>`).join('');
+                    tg.innerHTML = storeCards.map(c => `<div class="card-item" data-card="${c.name}"><div class="card-icon" style="background:${c.bg}"><img src="${c.img}" alt="${c.name}" loading="lazy" /></div><span class="card-name">${c.name}</span></div>`).join('');
                     tg.querySelectorAll('.card-item').forEach(item => item.addEventListener('click', function(e) { createRipple(e, this); openWhatsApp(); }));
                 }
             }
