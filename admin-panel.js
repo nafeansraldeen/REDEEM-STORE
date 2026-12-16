@@ -1,3 +1,4 @@
+
 /* REDEEM STORE - Admin dashboard shell. All operations require verified admins/{uid}.active. */
 (function(){
  'use strict';
@@ -31,10 +32,11 @@
  overlay.querySelector('#rsAdminTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)render(b.dataset.tab)});
  content.addEventListener('click',async e=>{const retry=e.target.closest('#rsAdminRetry');if(retry)return render(currentTab);const del=e.target.closest('[data-delete-product]');if(del){if(!confirm('هل تريد حذف هذا المنتج من Firestore؟'))return;try{await db.collection('products').doc(del.dataset.deleteProduct).delete();products()}catch(err){showError(err)}return}const edit=e.target.closest('[data-edit-product]');if(edit){try{const d=await db.collection('products').doc(edit.dataset.editProduct).get(),x=d.data()||{},f=content.querySelector('#rsProductForm');f.elements.id.value=d.id;f.elements.name.value=x.name||x.title||'';f.elements.category.value=x.category||'';f.elements.price.value=x.price??'';f.elements.image.value=x.image||x.imageUrl||'';f.elements.active.checked=x.active!==false;f.scrollIntoView({behavior:'smooth',block:'center'})}catch(err){showError(err)}return}const save=e.target.closest('[data-save-order]');if(save){const sel=content.querySelector(`[data-order-status="${CSS.escape(save.dataset.saveOrder)}"]`);try{await db.collection('orders').doc(save.dataset.saveOrder).update({status:sel.value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});await orders()}catch(err){showError(err)}}});
  content.addEventListener('submit',async e=>{if(e.target.id!=='rsProductForm')return;e.preventDefault();const f=e.target,id=f.elements.id.value;const data={name:f.elements.name.value.trim(),category:f.elements.category.value.trim(),price:Number(f.elements.price.value),image:f.elements.image.value.trim(),active:f.elements.active.checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};if(!data.name||!Number.isFinite(data.price)||data.price<0)return;try{if(id)await db.collection('products').doc(id).update(data);else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection('products').add(data)}await products()}catch(err){showError(err)}});
- function applyAdminStatus(value){isAdmin=!!value;mountLaunch();launch.classList.toggle('show',isAdmin);if(!isAdmin)overlay.classList.remove('open');}
- document.addEventListener('redeem:admin-status',e=>applyAdminStatus(e.detail&&e.detail.isAdmin));
- document.addEventListener('redeem:auth-ready',e=>applyAdminStatus(e.detail&&e.detail.isAdmin));
- // Recover the current auth state if Firebase finished before this script attached its listeners.
- if(window.redeemFirebase&&window.redeemFirebase.ready){applyAdminStatus(window.redeemFirebase.isAdmin);}
+ document.addEventListener('redeem:admin-status',e=>{isAdmin=!!(e.detail&&e.detail.isAdmin);mountLaunch();launch.classList.toggle('show',isAdmin);if(!isAdmin)overlay.classList.remove('open')});
+ document.addEventListener('redeem:auth-ready',e=>{isAdmin=!!(e.detail&&e.detail.isAdmin);mountLaunch();launch.classList.toggle('show',isAdmin)});
+ // Recover the verified admin state if Firebase emitted its event before this file loaded.
+ isAdmin=document.documentElement.dataset.redeemAdmin==='true';
+ mountLaunch();
+ launch.classList.toggle('show',isAdmin);
  const observer=new MutationObserver(mountLaunch);observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
